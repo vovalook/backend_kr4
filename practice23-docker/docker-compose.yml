@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # Первый backend сервер
+  backend1:
+    build: .  # Строит образ из Dockerfile в текущей папке
+    environment:
+      - SERVER_ID=backend-1
+      - PORT=3000
+    networks:
+      - app-network
+
+  # Второй backend сервер (такой же код, но другой ID)
+  backend2:
+    build: .
+    environment:
+      - SERVER_ID=backend-2
+      - PORT=3000
+    networks:
+      - app-network
+
+  # Nginx балансировщик
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80" # Пробрасываем порт 80 наружу
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf # Подменяем конфиг
+    depends_on:
+      - backend1
+      - backend2
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
